@@ -1,24 +1,20 @@
 class Solution:
     def findCircleNum(self, isConnected: List[List[int]]) -> int:
+        
+        def dfs(i):
+            self.visited.add(i)
+            for j in range(n):
+                if isConnected[i][j] and j not in self.visited:
+                    dfs(j)
+            return
+            
+
+
+        self.visited = set()
         n = len(isConnected)
-        visited = [False] * n
-        prov = 0
-
+        province = 0
         for i in range(n):
-            if not visited[i]:
-                self.bfs(isConnected, visited, i)
-                prov += 1
-
-        return prov
-    
-    def bfs(self, isConnected, visited, start):
-        q = deque([start])
-        visited[start] = True
-
-        while q:
-            city = q.popleft()
-
-            for i in range(len(isConnected)):
-                if isConnected[city][i] == 1 and not visited[i]:
-                    visited[i] = True
-                    q.append(i)
+            if i not in self.visited:
+                province += 1
+                dfs(i)
+        return province
