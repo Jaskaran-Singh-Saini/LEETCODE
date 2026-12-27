@@ -1,38 +1,30 @@
 class Solution:
     def orangesRotting(self, grid: List[List[int]]) -> int:
-        if not grid or not grid[0]:
-            return -1
+        q = deque()
+        time, fresh = 0, 0
+        ROWS, COLS = len(grid), len(grid[0])
 
-        m, n = len(grid), len(grid[0])
-        fresh_count = 0
-        rotten_queue = deque()
+        for r in range(ROWS):
+            for c in range(COLS):
+                if grid[r][c] == 1:
+                    fresh += 1
+                if grid[r][c] == 2:
+                    q.append([r,c])
 
-        for i in range(m):
-            for j in range(n):
-                if grid[i][j] == 1:
-                    fresh_count += 1
-                elif grid[i][j] == 2:
-                    rotten_queue.append((i, j))
+        directions = [[0,1], [0,-1], [1,0], [-1,0]]
+        while q and fresh>0:
+            for i in range(len(q)):
+                r,c = q.popleft()
+                for dr, dc in directions:
+                    row, col = dr+r, dc+c
 
-        if fresh_count == 0:
-            return 0
-        
-        direc = [(1,0), (-1,0), (0,1), (0,-1)]
-        minutes = 0
-
-        while rotten_queue:
-            size = len(rotten_queue)
-
-            for _ in range(size):
-                x,y = rotten_queue.popleft()
-
-                for dx, dy in direc:
-                    nx, ny = x+dx, y+dy
-
-                    if 0 <= nx < m and 0 <= ny < n and grid[nx][ny] == 1:
-                        grid[nx][ny] = 2
-                        fresh_count -= 1
-                        rotten_queue.append((nx,ny))
-            minutes += 1
-        
-        return minutes - 1 if fresh_count == 0 else -1
+                    if (row<0 or row==len(grid) or
+                    col<0 or col == len(grid[0]) or
+                    grid[row][col] != 1):
+                        continue
+                    
+                    grid[row][col] = 2
+                    q.append([row,col])
+                    fresh -= 1
+            time += 1
+        return time if fresh == 0 else -1
